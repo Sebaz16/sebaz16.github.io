@@ -1,0 +1,372 @@
+/* ================================================
+   style.css — Custom CSS for Sebastian Irigoyen
+   Bootstrap Professional Site
+   ================================================ */
+
+:root {
+  --navy: #1a3c5e;
+  --gold: #c9a84c;
+  --light-bg: #f8f9fa;
+  --text-dark: #1e1e1e;
+  --text-muted: #6c757d;
+}
+
+/* ---- Global ---- */
+body {
+  font-family: 'Inter', sans-serif;
+  color: var(--text-dark);
+  scroll-behavior: smooth;
+}
+
+/* ---- Navbar ---- */
+#mainNav {
+  background-color: transparent;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  padding: 18px 0;
+}
+
+#mainNav.scrolled {
+  background-color: var(--navy);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+  padding: 10px 0;
+}
+
+#mainNav .navbar-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  letter-spacing: 1px;
+}
+
+#mainNav .nav-link {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-left: 8px;
+  transition: color 0.2s;
+}
+
+#mainNav .nav-link:hover {
+  color: var(--gold) !important;
+}
+
+.nav-scratch {
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  padding: 4px 14px !important;
+  color: var(--gold) !important;
+  margin-left: 16px !important;
+}
+
+.nav-scratch:hover {
+  background-color: var(--gold);
+  color: #fff !important;
+}
+
+/* ---- Hero Section ---- */
+#hero {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0d2137 0%, #1a3c5e 50%, #2d6a9f 100%);
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><circle cx="400" cy="400" r="300" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="80"/><circle cx="400" cy="400" r="200" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="60"/></svg>') center/cover;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+}
+
+.hero-greeting {
+  font-size: 1.1rem;
+  font-weight: 300;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.hero-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.hero-tagline {
+  font-size: 1.1rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.7);
+  letter-spacing: 1px;
+}
+
+.btn-hero {
+  background-color: var(--gold);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 12px 28px;
+  border-radius: 2px;
+  border: none;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.btn-hero:hover {
+  background-color: #b8922e;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-hero-outline {
+  background: transparent;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 12px 28px;
+  border-radius: 2px;
+  border: 1px solid rgba(255,255,255,0.5);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.btn-hero-outline:hover {
+  border-color: #fff;
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+
+/* ---- Sections ---- */
+.section-padding {
+  padding: 90px 0;
+}
+
+.section-tag {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.section-tag-light {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+
+/* ---- About ---- */
+.about-img-wrapper {
+  display: inline-block;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 12px 12px 0 var(--gold);
+  margin-bottom: 16px;
+}
+
+.about-img {
+  width: 280px;
+  height: 280px;
+  object-fit: cover;
+  display: block;
+}
+
+.about-text {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: #444;
+  margin-bottom: 12px;
+}
+
+.about-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.about-list li {
+  font-size: 0.92rem;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+.about-list li i {
+  color: var(--gold);
+  margin-right: 8px;
+}
+
+/* ---- Resume Cards ---- */
+.resume-card {
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+  overflow: hidden;
+  height: 100%;
+}
+
+.resume-card-header {
+  background-color: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 16px 24px;
+}
+
+.resume-item {
+  padding: 20px 24px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.resume-item:last-child {
+  border-bottom: none;
+}
+
+.resume-date {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.resume-role {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 2px;
+}
+
+.resume-org {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.resume-desc {
+  font-size: 0.88rem;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+/* ---- Skill Tags ---- */
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.skill-tag {
+  background-color: #eef3f8;
+  color: var(--navy);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid #d0dde8;
+}
+
+/* ---- Focus Cards ---- */
+.focus-card {
+  background: #fff;
+  border-radius: 4px;
+  padding: 40px 28px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+  height: 100%;
+}
+
+.focus-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+}
+
+.focus-icon {
+  font-size: 2.4rem;
+  color: var(--gold);
+  margin-bottom: 18px;
+}
+
+.focus-card h5 {
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 12px;
+}
+
+.focus-card p {
+  font-size: 0.9rem;
+  color: #666;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* ---- Contact ---- */
+.contact-sub {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.6);
+}
+
+.social-links {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  font-size: 1.2rem;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.social-btn:hover {
+  background-color: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* ---- Footer ---- */
+.footer {
+  background-color: #0d2137;
+  color: rgba(255,255,255,0.4);
+  font-size: 0.82rem;
+  padding: 20px;
+}

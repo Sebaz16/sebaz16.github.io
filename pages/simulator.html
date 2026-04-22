@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soccer Match Simulator ⚽</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #0a1628;
+      color: #fff;
+      min-height: 100vh;
+    }
+
+    #top-bar {
+      background: rgba(0,0,0,0.5);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    #top-bar a {
+      color: #c9a84c;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    #top-bar span {
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+    }
+
+    #app {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.5);
+      font-size: 0.9rem;
+      margin-bottom: 40px;
+      letter-spacing: 1px;
+    }
+
+    /* Team Setup */
+    #setup-panel {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 30px;
+    }
+
+    .team-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 24px;
+    }
+
+    .team-card h3 {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 16px;
+    }
+
+    .team-card input[type="text"] {
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 4px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .team-card input[type="text"]:focus {
+      border-color: #c9a84c;
+    }
+
+    .team-card label {
+      display: block;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .team-card select {
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 4px;
+      padding: 8px 12px;
+      color: #fff;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .team-card select option {
+      background: #1a2744;
+      color: #fff;
+    }
+
+    .formation-badge {
+      display: inline-block;
+      background: rgba(201,168,76,0.15);
+      border: 1px solid rgba(201,168,76,0.4);
+      color: #c9a84c;
+      font-size: 0.78rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-top: 4px;
+    }
+
+    .vs-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 60px;
+    }
+
+    .vs-text {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: rgba(255,255,255,0.15);
+      letter-spacing: 4px;
+    }
+
+    /* Simulate Button */
+    #simulate-btn {
+      display: block;
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto 40px;
+      background: linear-gradient(135deg, #cc0000, #990000);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 16px 32px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 20px rgba(200,0,0,0.4);
+    }
+
+    #simulate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(200,0,0,0.5);
+    }
+
+    #simulate-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Scoreboard */
+    #scoreboard {
+      display: none;
+      background: linear-gradient(135deg, #0d1f3a, #1a3060);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 32px;
+      margin-bottom: 30px;
+      text-align: center;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+
+    .score-team {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      flex: 1;
+      text-align: right;
+    }
+
+    .score-team.right {
+      text-align: left;
+    }
+
+    .score-numbers {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .score-num {
+      font-size: 3.5rem;
+      font-weight: 900;
+      line-height: 1;
+      min-width: 60px;
+    }
+
+    .score-dash {
+      font-size: 2rem;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #c9a84c;
+      margin-bottom: 8px;
+    }
+
+    .winner-label {
+      font-size: 1rem;
+      font-weight: bold;
+      color: #c9a84c;
+      margin-top: 8px;
+    }
+
+    /* Match Events */
+    #events-panel {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .events-title {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    #events-list {
+      list-style: none;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    #events-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #events-list::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.05);
+    }
+
+    #events-list::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.2);
+      border-radius: 2px;
+    }
+
+    .event-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 16px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      background: rgba(255,255,255,0.04);
+      border-left: 3px solid transparent;
+      font-size: 0.9rem;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .event-item.goal { border-left-color: #22c55e; }
+    .event-item.yellow { border-left-color: #fbbf24; }
+    .event-item.red { border-left-color: #ef4444; }
+    .event-item.sub { border-left-color: #60a5fa; }
+    .event-item.halftime { border-left-color: #c9a84c; background: rgba(201,168,76,0.08); }
+
+    .event-min {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.4);
+      min-width: 36px;
+    }
+
+    .event-icon {
+      font-size: 1rem;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .event-text {
+      flex: 1;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .event-text strong {
+      color: #fff;
+    }
+
+    /* Stats bars */
+    #stats-panel {
+      display: none;
+      margin-top: 28px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .stats-title {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 80px 1fr 80px;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .stat-val {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .stat-val.left { text-align: right; color: #60a5fa; }
+    .stat-val.right { text-align: left; color: #f87171; }
+
+    .stat-bar-wrap {
+      display: flex;
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+      gap: 2px;
+    }
+
+    .stat-bar-left {
+      height: 100%;
+      background: #60a5fa;
+      border-radius: 3px 0 0 3px;
+      transition: width 0.6s ease;
+    }
+
+    .stat-bar-right {
+      height: 100%;
+      background: #f87171;
+      border-radius: 0 3px 3px 0;
+      transition: width 0.6s ease;
+    }
+
+    .stat-label-center {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      margin-top: -8px;
+      margin-bottom: 4px;
+    }
+
+    /* Play Again */
+    #play-again-btn {
+      display: none;
+      margin: 28px auto 0;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.25);
+      color: rgba(255,255,255,0.6);
+      border-radius: 4px;
+      padding: 10px 28px;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    #play-again-btn:hover {
+      border-color: #c9a84c;
+      color: #c9a84c;
+    }
+
+    /* Progress bar during simulation */
+    #progress-bar {
+      display: none;
+      width: 100%;
+      height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+
+    #progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #cc0000, #c9a84c);
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="top-bar">
+    <a href="cr7.html">&#8592; Back to CR7 Page</a>
+    <span>Soccer Match Simulator</span>
+  </div>
+
+  <div id="app">
+    <h1>⚽ Match Simulator</h1>
+    <p class="subtitle">Set up your teams and simulate a full 90-minute match</p>
+
+    <div id="setup-panel">
+      <!-- Home Team -->
+      <div class="team-card">
+        <h3>Home Team</h3>
+        <label>Team Name</label>
+        <input type="text" id="home-name" value="Al Nassr" maxlength="20">
+
+        <label>Formation</label>
+        <select id="home-formation">
+          <option value="4-4-2">4-4-2</option>
+          <option value="4-3-3" selected>4-3-3</option>
+          <option value="4-2-3-1">4-2-3-1</option>
+          <option value="3-5-2">3-5-2</option>
+          <option value="5-3-2">5-3-2</option>
+        </select>
+
+        <label>Strength</label>
+        <select id="home-strength">
+          <option value="60">⭐ Average</option>
+          <option value="75">⭐⭐ Good</option>
+          <option value="88" selected>⭐⭐⭐ Strong</option>
+          <option value="95">⭐⭐⭐⭐ Elite</option>
+        </select>
+
+        <label>Star Player</label>
+        <input type="text" id="home-star" value="Cristiano Ronaldo" maxlength="22">
+
+        <div class="formation-badge" id="home-badge">4-3-3</div>
+      </div>
+
+      <div class="vs-divider">
+        <div class="vs-text">VS</div>
+      </div>
+
+      <!-- Away Team -->
+      <div class="team-card">
+        <h3>Away Team</h3>
+        <label>Team Name</label>
+        <input type="text" id="away-name" value="Man United" maxlength="20">
+
+        <label>Formation</label>
+        <select id="away-formation">
+          <option value="4-4-2" selected>4-4-2</option>
+          <option value="4-3-3">4-3-3</option>
+          <option value="4-2-3-1">4-2-3-1</option>
+          <option value="3-5-2">3-5-2</option>
+          <option value="5-3-2">5-3-2</option>
+        </select>
+
+        <label>Strength</label>
+        <select id="away-strength">
+          <option value="60">⭐ Average</option>
+          <option value="75" selected>⭐⭐ Good</option>
+          <option value="88">⭐⭐⭐ Strong</option>
+          <option value="95">⭐⭐⭐⭐ Elite</option>
+        </select>
+
+        <label>Star Player</label>
+        <input type="text" id="away-star" value="Marcus Rashford" maxlength="22">
+
+        <div class="formation-badge" id="away-badge">4-4-2</div>
+      </div>
+    </div>
+
+    <button id="simulate-btn" onclick="simulateMatch()">▶ Simulate Match</button>
+
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+
+    <!-- Scoreboard -->
+    <div id="scoreboard">
+      <div class="result-label">Full Time Result</div>
+      <div class="score-row">
+        <div class="score-team" id="sb-home-name">Al Nassr</div>
+        <div class="score-numbers">
+          <div class="score-num" id="sb-home-score" style="color:#60a5fa;">0</div>
+          <div class="score-dash">—</div>
+          <div class="score-num" id="sb-away-score" style="color:#f87171;">0</div>
+        </div>
+        <div class="score-team right" id="sb-away-name">Man United</div>
+      </div>
+      <div class="winner-label" id="winner-label"></div>
+    </div>
+
+    <!-- Match Events -->
+    <div id="events-panel">
+      <div class="events-title">Match Events</div>
+      <ul id="events-list"></ul>
+      <button id="play-again-btn" onclick="resetSim()">↺ Simulate Again</button>
+    </div>
+
+    <!-- Match Stats -->
+    <div id="stats-panel">
+      <div class="stats-title">Match Statistics</div>
+      <div id="stats-container"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // Update formation badges live
+    document.getElementById('home-formation').addEventListener('change', function() {
+      document.getElementById('home-badge').textContent = this.value;
+    });
+    document.getElementById('away-formation').addEventListener('change', function() {
+      document.getElementById('away-badge').textContent = this.value;
+    });
+
+    // Player name pools for events
+    const playerPools = {
+      forwards: ['Striker', 'Winger', 'Forward'],
+      midfielders: ['Midfielder', 'Playmaker', 'Box-to-Box'],
+      defenders: ['Defender', 'Left Back', 'Centre-Back'],
+    };
+
+    function getRandPlayer(team, star) {
+      const r = Math.random();
+      if (r < 0.35) return star;
+      const pools = [...playerPools.forwards, ...playerPools.midfielders];
+      return team + ' ' + pools[Math.floor(Math.random() * pools.length)];
+    }
+
+    function simulateMatch() {
+      const homeName = document.getElementById('home-name').value || 'Home';
+      const awayName = document.getElementById('away-name').value || 'Away';
+      const homeStar = document.getElementById('home-star').value || 'Star Player';
+      const awayStar = document.getElementById('away-star').value || 'Star Player';
+      const homeStr = parseInt(document.getElementById('home-strength').value);
+      const awayStr = parseInt(document.getElementById('away-strength').value);
+
+      // Hide previous results
+      document.getElementById('scoreboard').style.display = 'none';
+      document.getElementById('events-panel').style.display = 'none';
+      document.getElementById('stats-panel').style.display = 'none';
+      document.getElementById('play-again-btn').style.display = 'none';
+
+      // Show progress bar
+      const progressBar = document.getElementById('progress-bar');
+      const progressFill = document.getElementById('progress-fill');
+      progressBar.style.display = 'block';
+      progressFill.style.width = '0%';
+
+      // Disable button
+      const btn = document.getElementById('simulate-btn');
+      btn.disabled = true;
+      btn.textContent = 'Simulating...';
+
+      // Simulate match logic
+      const totalStrength = homeStr + awayStr;
+      const homeGoalProb = (homeStr / totalStrength) * 0.055;
+      const awayGoalProb = (awayStr / totalStrength) * 0.045; // slight home advantage
+
+      let homeGoals = 0, awayGoals = 0;
+      let homeShots = 0, awayShots = 0;
+      let homePoss = Math.round(40 + (homeStr / totalStrength) * 30);
+      let awayPoss = 100 - homePoss;
+      let homeYellow = 0, awayYellow = 0;
+      let homeRed = 0, awayRed = 0;
+
+      const events = [];
+
+      // Generate match events minute by minute
+      for (let min = 1; min <= 90; min++) {
+        // Halftime
+        if (min === 45) {
+          events.push({ min: 45, type: 'halftime', text: `Half Time — ${homeName} ${homeGoals} - ${awayGoals} ${awayName}` });
+        }
+
+        // Home goal attempt
+        if (Math.random() < homeGoalProb) {
+          homeShots++;
+          if (Math.random() < 0.35) {
+            homeGoals++;
+            events.push({ min, type: 'goal', text: `<strong>GOAL!</strong> ${getRandPlayer(homeName, homeStar)} scores for <strong>${homeName}</strong>! ⚽` });
+          }
+        }
+
+        // Away goal attempt
+        if (Math.random() < awayGoalProb) {
+          awayShots++;
+          if (Math.random() < 0.35) {
+            awayGoals++;
+            events.push({ min, type: 'goal', text: `<strong>GOAL!</strong> ${getRandPlayer(awayName, awayStar)} scores for <strong>${awayName}</strong>! ⚽` });
+          }
+        }
+
+        // Yellow card
+        if (Math.random() < 0.018) {
+          const isHome = Math.random() < 0.5;
+          if (isHome) homeYellow++;
+          else awayYellow++;
+          const team = isHome ? homeName : awayName;
+          events.push({ min, type: 'yellow', text: `Yellow card — ${team} player cautioned 🟨` });
+        }
+
+        // Red card (rare)
+        if (Math.random() < 0.004) {
+          const isHome = Math.random() < 0.5;
+          if (isHome) homeRed++;
+          else awayRed++;
+          const team = isHome ? homeName : awayName;
+          events.push({ min, type: 'red', text: `Red card! ${team} down to 10 men 🟥` });
+        }
+
+        // Substitution
+        if ((min === 60 || min === 70 || min === 75) && Math.random() < 0.5) {
+          const isHome = Math.random() < 0.5;
+          const team = isHome ? homeName : awayName;
+          events.push({ min, type: 'sub', text: `Substitution — ${team} makes a change 🔄` });
+        }
+      }
+
+      // Animate progress bar then show results
+      let progress = 0;
+      const progressInterval = setInterval(() => {
+        progress += 4;
+        progressFill.style.width = Math.min(progress, 100) + '%';
+        if (progress >= 100) {
+          clearInterval(progressInterval);
+          setTimeout(() => {
+            progressBar.style.display = 'none';
+            progressFill.style.width = '0%';
+            showResults(homeName, awayName, homeGoals, awayGoals, events,
+              homeShots, awayShots, homePoss, awayPoss,
+              homeYellow, awayYellow, homeRed, awayRed);
+            btn.disabled = false;
+            btn.textContent = '▶ Simulate Match';
+          }, 200);
+        }
+      }, 30);
+    }
+
+    function showResults(homeName, awayName, homeGoals, awayGoals, events,
+      homeShots, awayShots, homePoss, awayPoss,
+      homeYellow, awayYellow, homeRed, awayRed) {
+
+      // Scoreboard
+      document.getElementById('sb-home-name').textContent = homeName;
+      document.getElementById('sb-away-name').textContent = awayName;
+      document.getElementById('sb-home-score').textContent = homeGoals;
+      document.getElementById('sb-away-score').textContent = awayGoals;
+
+      let winnerText = '';
+      if (homeGoals > awayGoals) winnerText = `🏆 ${homeName} Win!`;
+      else if (awayGoals > homeGoals) winnerText = `🏆 ${awayName} Win!`;
+      else winnerText = "🤝 It's a Draw!";
+      document.getElementById('winner-label').textContent = winnerText;
+
+      document.getElementById('scoreboard').style.display = 'block';
+
+      // Events
+      const eventsList = document.getElementById('events-list');
+      eventsList.innerHTML = '';
+      events.forEach((ev, i) => {
+        const li = document.createElement('li');
+        li.className = `event-item ${ev.type}`;
+        li.style.animationDelay = (i * 0.03) + 's';
+        const icon = ev.type === 'goal' ? '⚽' : ev.type === 'yellow' ? '🟨' : ev.type === 'red' ? '🟥' : ev.type === 'sub' ? '🔄' : '⏸';
+        li.innerHTML = `<span class="event-min">${ev.min === 45 && ev.type === 'halftime' ? 'HT' : ev.min + "'"}</span><span class="event-icon">${icon}</span><span class="event-text">${ev.text}</span>`;
+        eventsList.appendChild(li);
+      });
+
+      document.getElementById('events-panel').style.display = 'block';
+      document.getElementById('play-again-btn').style.display = 'block';
+
+      // Stats
+      const statsContainer = document.getElementById('stats-container');
+      const statsData = [
+        { label: 'Possession', home: homePoss, away: awayPoss, unit: '%' },
+        { label: 'Shots', home: homeShots, away: awayShots, unit: '' },
+        { label: 'Goals', home: homeGoals, away: awayGoals, unit: '' },
+        { label: 'Yellow Cards', home: homeYellow, away: awayYellow, unit: '' },
+        { label: 'Red Cards', home: homeRed, away: awayRed, unit: '' },
+      ];
+
+      statsContainer.innerHTML = '';
+      statsData.forEach(s => {
+        const total = s.home + s.away || 1;
+        const leftPct = (s.home / total * 100).toFixed(1);
+        const rightPct = (s.away / total * 100).toFixed(1);
+        statsContainer.innerHTML += `
+          <div class="stat-row">
+            <div class="stat-val left">${s.home}${s.unit}</div>
+            <div class="stat-bar-wrap">
+              <div class="stat-bar-left" style="width:${leftPct}%"></div>
+              <div class="stat-bar-right" style="width:${rightPct}%"></div>
+            </div>
+            <div class="stat-val right">${s.away}${s.unit}</div>
+          </div>
+          <div class="stat-row"><div class="stat-label-center">${s.label}</div></div>
+        `;
+      });
+
+      document.getElementById('stats-panel').style.display = 'block';
+    }
+
+    function resetSim() {
+      document.getElementById('scoreboard').style.display = 'none';
+      document.getElementById('events-panel').style.display = 'none';
+      document.getElementById('stats-panel').style.display = 'none';
+      document.getElementById('play-again-btn').style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
